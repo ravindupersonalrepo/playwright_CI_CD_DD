@@ -94,7 +94,6 @@ test.describe('Books page', () => {
     // Add the second product to Wishlist
     await booksPage.addProductToWishlistByIndex(2);
 
-    // Open Wishlist and verify the product
     await header.openWishlist();
     await wishlistPage.expectLoaded();
     await wishlistPage.expectProductInWishlist(productName);
