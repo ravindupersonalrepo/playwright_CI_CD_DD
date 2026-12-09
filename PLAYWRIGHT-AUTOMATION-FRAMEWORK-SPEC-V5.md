@@ -1696,3 +1696,143 @@ User requirements override defaults. Unselected capabilities must not be generat
 
 
 
+
+## 40. Branching, PR Validation, and Merge-Gate Strategy
+
+The framework must support a configurable branch-based CI/CD validation model when the user selects CI/CD capabilities.
+
+The Agent must not assume fixed branch names or fixed test tags unless the user provides them or accepts documented defaults. Instead, generate a branch-validation strategy that is driven by configuration and documented in the project README.
+
+### 40.1 Dynamic branching roles
+
+When a branch-based workflow is requested, support these logical branch roles:
+
+- feature branch pattern
+- integration branch
+- release branch
+- optional hotfix branch
+- optional maintenance branch
+
+These roles must be configurable. Example mappings may include:
+
+- feature branch pattern: `feature/*`
+- integration branch: `develop`
+- release branch: `main`
+
+However, the Agent must treat these as project-specific inputs or documented defaults, not universal assumptions.
+
+### 40.2 Dynamic validation stages
+
+Support a configurable pull-request and branch-validation strategy such as:
+
+- pull requests into the integration branch run targeted review validation
+- pull requests into the release branch run release-gate validation
+- scheduled execution runs broader regression validation
+- post-merge execution may run cleanup, reporting, or additional verification
+
+The generated framework must allow these behaviors to be configured by branch role and tag selection.
+
+### 40.3 Review-scope test selection
+
+Support a temporary review-scope tagging mechanism for pull requests into the integration branch.
+
+Requirements:
+
+- allow a configurable review tag such as `@codeReview`
+- run only tests matching the configured review tag for pull requests into the configured integration branch
+- if no matching review-scope tests exist, the pipeline must skip cleanly rather than fail with a `No tests found` error
+- document the correct tag placement and usage rules in the generated README
+- treat the review tag as temporary and branch-scoped when the selected process requires that behavior
+
+The review tag name must be configurable rather than hard-coded.
+
+### 40.4 Release-gate smoke validation
+
+Support a release-gate validation stage for pull requests into the release branch.
+
+Requirements:
+
+- allow a configurable smoke tag such as `@smoke`
+- run the smoke-tagged suite for pull requests into the configured release branch
+- publish test results and artifacts in CI
+- keep this validation fast and suitable for merge gating
+
+The release-gate tag name and target branch must be configurable.
+
+### 40.5 Scheduled regression validation
+
+Support scheduled execution of broader validation suites.
+
+Requirements:
+
+- allow a configurable regression tag such as `@regression`
+- allow a configurable schedule
+- support manual invocation in addition to scheduled execution
+- publish reports and artifacts from scheduled runs
+
+The regression tag and schedule must be configurable.
+
+### 40.6 Post-merge cleanup workflow
+
+When the selected workflow uses temporary review tags, support an optional post-merge cleanup stage.
+
+Requirements:
+
+- after merge into the configured integration branch, remove the configured temporary review tag from source files when the selected project policy requires cleanup
+- if no cleanup is needed, exit cleanly
+- if the selected CI platform requires repository write access for cleanup, document the credential and branch-protection requirements clearly
+- if direct branch updates are not permitted, the Agent must support or document an alternative cleanup approach such as a bot-authenticated update or cleanup pull request
+
+Cleanup behavior must be configurable and must not be generated for projects that do not use temporary review tags.
+
+### 40.7 CI/CD generation rules
+
+When CI/CD generation is requested, generate pipelines that implement the selected branch-validation strategy for the target platform.
+
+The generated pipeline must support, when selected:
+
+- pull request validation for the integration branch
+- pull request validation for the release branch
+- scheduled regression execution
+- optional post-merge cleanup
+- result publication and evidence capture
+- clean skip behavior when no matching scoped tests exist
+
+Platform-specific implementations may include Jenkins, GitHub Actions, Azure DevOps, GitLab CI, or other requested platforms.
+
+### 40.8 Default example workflow
+
+If the user does not provide a custom branching policy but requests a standard branch-based workflow, the Agent may offer this documented example default:
+
+- feature branches follow `feature/*`
+- integration branch is `develop`
+- release branch is `main`
+- pull requests into `develop` run tests tagged with `@codeReview`
+- pull requests into `main` run tests tagged with `@smoke`
+- scheduled runs execute tests tagged with `@regression`
+- after merge into `develop`, temporary `@codeReview` tags are removed automatically
+
+This example must be clearly labeled as a default pattern, not a universal requirement.
+
+### 40.9 Required documentation
+
+When this workflow is generated, the README must document:
+
+- the selected branch roles
+- which validation runs on which branch or pull request target
+- the configured review, smoke, and regression tags
+- whether review tags are temporary
+- whether cleanup runs automatically after merge
+- any required credentials, permissions, or branch-protection considerations
+- how to run each workflow locally and in CI
+
+### 40.10 No-hard-coding rule
+
+Do not hard-code branch names, tag names, cleanup behavior, or PR strategy as universal framework behavior.
+
+The Agent must:
+
+- derive them from user requirements when provided
+- otherwise use clearly documented defaults
+- expose them through pipeline configuration and documentation
+- keep the framework reusable across projects
