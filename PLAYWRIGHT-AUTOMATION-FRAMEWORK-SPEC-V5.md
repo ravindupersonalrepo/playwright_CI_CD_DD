@@ -615,6 +615,26 @@ Each page object must:
 - avoid hard-coded test data and credentials
 - reuse component objects for headers, grids, dialogs, navigation, and other shared UI
 
+Page objects must expose page-specific locators and reusable user actions. Test files must own test assertions and expected outcomes. Do not create page-object methods that only wrap a single Playwright assertion, such as `expectSearchButtonVisible()` or `expectProductInCart()`.
+
+Use the locator from the page object and assert directly in the test:
+
+```ts
+// Page object
+cartItem(productName: string): Locator {
+  return this.page.getByRole('row', {
+    name: new RegExp(productName, 'i'),
+  });
+}
+```
+
+```ts
+// Test file
+await expect(cartPage.cartItem(product.name)).toBeVisible();
+```
+
+Page-object assertion methods are appropriate only for reusable, higher-level page-state validations involving multiple related checks.
+
 Prefer locators that are stable, user-facing, and appropriate to the application. Favor accessible locators such as `getByRole`, `getByLabel`, and `getByPlaceholder` where they express user intent. Prefer a stable `getByTestId` when visible text is dynamic, localized, duplicated, or otherwise unstable. Use `getByText` when the visible text itself is the behavior being verified. Use concise CSS selectors only when stronger semantic or test-contract locators are unavailable. Do not impose one universal locator ranking across all applications.
 
 Avoid:

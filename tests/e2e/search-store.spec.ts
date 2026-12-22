@@ -27,15 +27,16 @@ test.describe('Search store journey', () => {
 
     await homePage.goto();
     await expect(header.searchInput).toBeVisible();
-    await searchResultsPage.expectSearchButtonVisible();
+    await expect(searchResultsPage.searchButton).toBeVisible();
 
     await header.searchFor(productName);
 
-    await searchResultsPage.expectLoaded();
-    await searchResultsPage.expectProductListed(productName);
+    await expect(searchResultsPage.pageTitle).toContainText('Search');
+    await expect(searchResultsPage.productItem(productName)).toBeVisible();
+    await expect(searchResultsPage.productLink(productName)).toBeVisible();
     await searchResultsPage.addProductToCart(productName);
 
-    await productDetailsPage.expectAddedToCartMessage();
+    await expect(productDetailsPage.notificationBar).toContainText('The product has been added to your shopping cart');
     await expect(header.cartQuantityLabel).toContainText('(1)');
   });
 
@@ -57,15 +58,16 @@ test.describe('Search store journey', () => {
 
     await homePage.goto();
     await expect(header.searchInput).toBeVisible();
-    await searchResultsPage.expectSearchButtonVisible();
+    await expect(searchResultsPage.searchButton).toBeVisible();
 
     await header.searchFor(productName);
 
-    await searchResultsPage.expectLoaded();
-    await searchResultsPage.expectProductListed(productName);
+    await expect(searchResultsPage.pageTitle).toContainText('Search');
+    await expect(searchResultsPage.productItem(productName)).toBeVisible();
+    await expect(searchResultsPage.productLink(productName)).toBeVisible();
     await searchResultsPage.addProductToCart(productName);
 
-    await productDetailsPage.expectAddedToCartMessage();
+    await expect(productDetailsPage.notificationBar).toContainText('The product has been added to your shopping cart');
     await expect(header.cartQuantityLabel).toContainText('(1)');
   });
 });

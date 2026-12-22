@@ -360,3 +360,42 @@ The project includes these workflow files:
 - Isolate test data and make data-creating tests opt-in
 - Use CI to keep type safety and core coverage healthy on every change
 
+## Page objects and assertions
+
+Page objects and tests have separate responsibilities.
+
+Page objects should expose locators and contain reusable user actions. Tests should contain the expected outcomes and Playwright assertions. This keeps the verification visible in the scenario and avoids creating a wrapper method for every simple assertion.
+
+```ts
+// Page object
+cartItem(productName: string): Locator {
+  return this.page.getByRole('row', {
+    name: new RegExp(productName, 'i'),
+  });
+}
+```
+
+```ts
+// Test file
+await expect(cartPage.cartItem(product.name)).toBeVisible();
+```
+
+Actions remain in the page object:
+
+```ts
+// Page object
+async addToCart(): Promise<void> {
+  await this.addToCartButton.click();
+}
+```
+
+```ts
+// Test file
+await productDetailsPage.addToCart();
+await expect(productDetailsPage.notificationBar).toContainText(
+  'The product has been added to your shopping cart',
+);
+```
+
+Avoid simple assertion wrappers such as `expectSearchButtonVisible()` or `expectProductInCart()`. A page-object assertion method is appropriate when it validates a reusable, higher-level page state containing multiple related checks.
+

@@ -9,7 +9,6 @@ test.describe('Digital downloads cart journey', () => {
   );
 
   test('@regression @mutating should add a Digital Downloads product to the cart', async ({
-    page,
     homePage,
     registerPage,
     header,
@@ -27,14 +26,14 @@ test.describe('Digital downloads cart journey', () => {
     );
 
     await registerPage.continueAfterRegistration();
-    await header.expectLoggedInUser(user.email);
+    await expect(header.accountLink).toHaveText(user.email);
 
     // Open Digital Downloads
     await homePage.goto();
     await homePage.categoryLink('Digital Downloads').click();
 
     // Verify the page and identify the selected product
-    await digitalDownloadsPage.expectLoaded();
+    await expect(digitalDownloadsPage.pageTitle).toHaveText(/Digital Downloads/i);
 
     const productName = await digitalDownloadsPage.getProductNameByIndex(1);
     expect(productName).not.toBe('');
@@ -44,8 +43,8 @@ test.describe('Digital downloads cart journey', () => {
 
     // Open the cart and verify the product
     await header.openCart();
-    await cartPage.expectLoaded();
-    await cartPage.expectProductInCart(productName);
+    await expect(cartPage.pageTitle).toContainText('Shopping cart');
+    await expect(cartPage.cartItem(productName)).toBeVisible();
 
     // Verify and select the product's remove-from-cart checkbox
     const removeCheckbox = cartPage.removeFromCartCheckbox(productName);

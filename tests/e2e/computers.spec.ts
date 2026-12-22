@@ -24,18 +24,18 @@ test.describe('Computers accessories cart journey', () => {
 
     await expect(registerPage.registrationResult).toHaveText('Your registration completed');
     await registerPage.continueAfterRegistration();
-    await header.expectLoggedInUser(user.email);
+    await expect(header.accountLink).toHaveText(user.email);
 
     await homePage.goto();
     await homePage.hoverCategory('Computers');
     await homePage.openSubcategory('Accessories');
 
-    await accessoriesPage.expectLoaded();
+    await expect(accessoriesPage.pageTitle).toContainText('Accessories');
     await accessoriesPage.addProductToCart(product.name);
-    await accessoriesPage.expectAddedToCartMessage();
+    await expect(accessoriesPage.notificationBar).toContainText('The product has been added to your shopping cart');
     await accessoriesPage.openShoppingCartFromNotification();
 
-    await cartPage.expectLoaded();
-    await cartPage.expectProductInCart(product.name);
+    await expect(cartPage.pageTitle).toContainText('Shopping cart');
+    await expect(cartPage.cartItem(product.name)).toBeVisible();
   });
 });

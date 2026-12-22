@@ -1,5 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
-import { expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 export abstract class BasePage {
   protected constructor(protected readonly page: Page) {}
@@ -8,7 +7,4 @@ export abstract class BasePage {
     await this.page.goto(path, { waitUntil: 'domcontentloaded' });
   }
 
-  protected async expectVisible(locator: Locator): Promise<void> {
-    await expect(locator).toBeVisible();
-  }
 }

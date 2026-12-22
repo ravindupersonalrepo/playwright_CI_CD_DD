@@ -21,12 +21,12 @@ test.describe('Customer registration and login', () => {
     await expect(registerPage.registrationResult).toHaveText('Your registration completed');
     await registerPage.continueAfterRegistration();
 
-    await header.expectLoggedInUser(user.email);
+    await expect(header.accountLink).toHaveText(user.email);
     await header.logout();
 
     await loginPage.goto();
     await loginPage.login(user.email, user.password);
 
-    await header.expectLoggedInUser(user.email);
+    await expect(header.accountLink).toHaveText(user.email);
   });
 });

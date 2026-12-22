@@ -12,20 +12,20 @@ test.describe('Currency selector', () => {
 
     await homePage.goto();
     await expect(header.currencySelector).toBeVisible();
-    await header.expectSelectedCurrency('US Dollar');
+    await expect(header.selectedCurrencyOption).toHaveText('US Dollar');
 
     await header.searchFor(product.name);
-    await searchResultsPage.expectLoaded();
+    await expect(searchResultsPage.pageTitle).toContainText('Search');
     await searchResultsPage.openProduct(product.name);
 
-    await productDetailsPage.expectProduct(product.name);
+    await expect(productDetailsPage.productTitle).toHaveText(product.name);
     const usDollarPrice = await productDetailsPage.getDisplayedPrice();
     expect(usDollarPrice).not.toBe('');
 
     await header.changeCurrency('Euro');
 
-    await header.expectSelectedCurrency('Euro');
-    await productDetailsPage.expectProduct(product.name);
+    await expect(header.selectedCurrencyOption).toHaveText('Euro');
+    await expect(productDetailsPage.productTitle).toHaveText(product.name);
 
     const euroPrice = await productDetailsPage.getDisplayedPrice();
     expect(euroPrice).not.toBe('');
