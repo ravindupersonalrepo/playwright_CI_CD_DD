@@ -13,7 +13,7 @@ End-to-end automation framework for the Demo Web Shop site using Playwright and 
 - API client layer for catalog and product endpoint coverage
 - Cross-browser projects for bundled Chromium, Firefox, and WebKit
 - Dedicated API-only Playwright project for request-based tests
-- Playwright HTML, Monocart, and JUnit reporting
+- Playwright HTML and JUnit reporting, with optional Monocart reporting
 - Trace, screenshot, and video capture on failures
 - Portable Windows runner scripts for common local commands
 - GitHub Actions workflows for code review, smoke, cleanup, and scheduled regression runs
@@ -52,10 +52,15 @@ End-to-end automation framework for the Demo Web Shop site using Playwright and 
 
 ## Setup
 
-1. Install dependencies:
+Prerequisites:
+
+- Node.js 20 (see `.nvmrc`)
+- npm 10 or newer
+
+1. Install the exact locked dependencies:
 
    ```bash
-   npm install
+   npm ci
    ```
 
 2. Install Playwright browsers on Windows with the provided helper:
@@ -84,6 +89,7 @@ The framework supports these optional environment values:
 - `CI=true` enables CI-friendly settings such as `forbidOnly` and retries
 - `IGNORE_HTTPS_ERRORS=true` allows HTTPS certificate errors only when explicitly needed
 - `RUN_MUTATING_TESTS=true` enables scenarios that create persistent test data
+- `ENABLE_MONOCART_REPORT=true` enables the optional Monocart HTML report
 
 By default, mutating tests are disabled to avoid creating accounts repeatedly on a shared environment.
 
@@ -173,7 +179,7 @@ test('@regression should register a customer', async ({
 ## Reporting
 
 - Playwright HTML report is generated in `playwright-report`
-- Monocart HTML report is generated in `monocart-report`
+- Monocart HTML report is generated in `monocart-report` only when `ENABLE_MONOCART_REPORT=true`
 - JUnit XML is generated in `test-results\results.xml`
 - Windows runner scripts now open the Monocart report automatically after a successful test run
 - No Java setup is required for Monocart reporting
@@ -189,7 +195,14 @@ npm run test:headed
 npm run test:ui
 npm run test:chromium
 npm run typecheck
+npm run test:ci
 npm run report
+```
+
+For the complete headed Chromium suite with mutating scenarios enabled and serialized execution:
+
+```bash
+RUN_MUTATING_TESTS=true npx playwright test --project=chromium --headed --workers=1
 ```
 
 ## Windows runner files
@@ -314,6 +327,8 @@ The project includes these workflow files:
 ### `code-review-tests.yml`
 
 - triggers on pull requests targeting `develop`
+- installs dependencies with `npm ci`
+- runs TypeScript type-checking before browser tests
 - checks whether any tests contain `@codeReview`
 - runs only tagged `@codeReview` tests in the Chromium project
 - enables mutating tests with `RUN_MUTATING_TESTS=true`
@@ -329,12 +344,16 @@ The project includes these workflow files:
 ### `main-smoke-tests.yml`
 
 - triggers on pull requests targeting `main`
+- installs dependencies with `npm ci`
+- runs TypeScript type-checking before browser tests
 - runs the Chromium smoke suite with `@smoke`
 - uploads `main-smoke-report`
 
 ### `scheduled-regression-tests.yml`
 
 - runs the Chromium regression suite with `@regression`
+- installs dependencies with `npm ci`
+- runs TypeScript type-checking before browser tests
 - runs on a daily schedule at `4:30 PM` Sri Lanka time and `9:30 PM` Sri Lanka time
 - also supports manual runs from the GitHub Actions page with `workflow_dispatch`
 - uploads `scheduled-regression-report`
@@ -359,6 +378,7 @@ The project includes these workflow files:
 - Use API tests to validate server responses for catalog and product flows without opening a browser
 - Isolate test data and make data-creating tests opt-in
 - Use CI to keep type safety and core coverage healthy on every change
+- Keep mutating scenarios isolated and run them with `--workers=1` when the target environment cannot safely support concurrent data changes
 
 ## Page objects and assertions
 

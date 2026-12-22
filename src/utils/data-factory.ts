@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { UserRegistrationData } from '../types/user';
 
 const firstNames = ['Alex', 'Jordan', 'Taylor', 'Sam', 'David', 'Kevin', 'Chris', 'Pat', 'Jamie', 'Morgan'];
@@ -8,14 +9,14 @@ const pickRandom = <T>(items: T[]): T => {
   return items[Math.floor(Math.random() * items.length)];
 };
 
-const createFiveDigitSuffix = (): string => {
-  return Math.floor(10000 + Math.random() * 900000).toString();
+const createUniqueSuffix = (): string => {
+  return randomUUID().replaceAll('-', '').slice(0, 12);
 };
 
 export const createRandomUser = (): UserRegistrationData => {
   const firstName = pickRandom(firstNames);
   const lastName = pickRandom(lastNames);
-  const uniqueSuffix = createFiveDigitSuffix();
+  const uniqueSuffix = createUniqueSuffix();
 
   return {
     gender: pickRandom(genders),
