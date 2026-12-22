@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect } from '@playwright/test';
 import { BasePage } from '@pages/base-page';
 
 export class BookPage extends BasePage {
@@ -19,22 +18,6 @@ constructor(page: Page) {
 async clickBooksButton(): Promise<void> {
     await this.booksBtn.click();
 }
-
-async expectBooksButtonVisible(): Promise<void> {
-    await expect(this.booksBtn).toBeVisible();
-}
-
-async expectBooksPageVisible(): Promise<void> {
-    await expect(this.booksTitle).toContainText('Books');
-}
-
-  async expectLoaded(): Promise<void> {
-    await expect(this.booksTitle).toHaveText('Books');
-  }
-
-  async expectFictionVisible(): Promise<void> {
-    await expect(this.fictionLink).toBeVisible();
-  }
 
   productItemByIndex(index: number): Locator {
     return this.productItems.nth(index - 1);

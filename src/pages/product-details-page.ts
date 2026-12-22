@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect } from '@playwright/test';
 import { BasePage } from '@pages/base-page';
 
 export class ProductDetailsPage extends BasePage {
@@ -16,10 +15,6 @@ export class ProductDetailsPage extends BasePage {
     this.notificationBar = page.locator('#bar-notification');
   }
 
-  async expectProduct(productName: string): Promise<void> {
-    await expect(this.productTitle).toHaveText(productName);
-  }
-
   async getDisplayedPrice(): Promise<string> {
     const priceText = await this.productPrice.textContent();
 
@@ -30,7 +25,4 @@ export class ProductDetailsPage extends BasePage {
     await this.addToCartButton.click();
   }
 
-  async expectAddedToCartMessage(): Promise<void> {
-    await expect(this.notificationBar).toContainText('The product has been added to your shopping cart');
-  }
 }

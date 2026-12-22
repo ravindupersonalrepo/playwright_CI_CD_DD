@@ -14,16 +14,16 @@ test.describe('Guest cart journey', () => {
     await homePage.goto();
     await header.searchFor(product.name);
 
-    await searchResultsPage.expectLoaded();
+    await expect(searchResultsPage.pageTitle).toContainText('Search');
     await searchResultsPage.openProduct(product.name);
 
-    await productDetailsPage.expectProduct(product.name);
+    await expect(productDetailsPage.productTitle).toHaveText(product.name);
     await productDetailsPage.addToCart();
-    await productDetailsPage.expectAddedToCartMessage();
+    await expect(productDetailsPage.notificationBar).toContainText('The product has been added to your shopping cart');
     await expect(header.cartQuantityLabel).toContainText('(1)');
 
     await header.openCart();
-    await cartPage.expectLoaded();
-    await cartPage.expectProductInCart(product.name);
+    await expect(cartPage.pageTitle).toContainText('Shopping cart');
+    await expect(cartPage.cartItem(product.name)).toBeVisible();
   });
 });

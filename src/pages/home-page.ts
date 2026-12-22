@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect } from '@playwright/test';
 import { BasePage } from '@pages/base-page';
 
 export class HomePage extends BasePage {
@@ -38,7 +37,4 @@ export class HomePage extends BasePage {
     await this.subcategoryLink(subcategoryName).click();
   }
 
-  async expectProductPricesToContainCurrencySymbol(currencySymbol: string): Promise<void> {
-    await expect(this.productPriceLabels.first()).toContainText(currencySymbol);
-  }
 }

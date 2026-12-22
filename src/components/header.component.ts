@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect } from '@playwright/test';
 
 export class HeaderComponent {
   readonly registerLink: Locator;
@@ -54,14 +53,6 @@ export class HeaderComponent {
       this.page.waitForLoadState('domcontentloaded'),
       this.currencySelector.selectOption({ label: currencyName }),
     ]);
-  }
-
-  async expectSelectedCurrency(currencyName: string): Promise<void> {
-    await expect(this.selectedCurrencyOption).toHaveText(currencyName);
-  }
-
-  async expectLoggedInUser(email: string): Promise<void> {
-    await expect(this.accountLink).toHaveText(email);
   }
 
   async openWishlist(): Promise<void> {

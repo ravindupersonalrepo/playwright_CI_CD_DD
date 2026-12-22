@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect } from '@playwright/test';
 import { BasePage } from '@pages/base-page';
 
 export class SearchResultsPage extends BasePage {
@@ -26,19 +25,6 @@ export class SearchResultsPage extends BasePage {
 
   addToCartButton(productName: string): Locator {
     return this.productItem(productName).locator("//input[@value='Add to cart']");
-  }
-
-  async expectLoaded(): Promise<void> {
-    await expect(this.pageTitle).toContainText('Search');
-  }
-
-  async expectSearchButtonVisible(): Promise<void> {
-    await expect(this.searchButton).toBeVisible();
-  }
-
-  async expectProductListed(productName: string): Promise<void> {
-    await expect(this.productItem(productName)).toBeVisible();
-    await expect(this.productLink(productName)).toBeVisible();
   }
 
   async addProductToCart(productName: string): Promise<void> {

@@ -10,7 +10,7 @@ test.describe('Books page', () => {
   test.beforeEach(async ({ homePage, booksPage }, testInfo) => {
     console.log(`Starting test: ${testInfo.title}`);
     await homePage.goto();
-    await booksPage.expectBooksButtonVisible();
+    await expect(booksPage.booksBtn).toBeVisible();
   });
 
   test.afterEach(async ({}, testInfo) => {
@@ -26,7 +26,7 @@ test.describe('Books page', () => {
     booksPage,
   }) => {
     await expect(page).toHaveURL(/\/$/);
-    await booksPage.expectBooksButtonVisible();
+    await expect(booksPage.booksBtn).toBeVisible();
   });
 
   test('@regression should open the Books page from the home page', async ({
@@ -36,7 +36,7 @@ test.describe('Books page', () => {
     await booksPage.clickBooksButton();
 
     await expect(page).toHaveURL(/books/i);
-    await booksPage.expectBooksPageVisible();
+    await expect(booksPage.booksTitle).toContainText('Books');
   });
 
   test('@regression should keep the Books page visible after reload', async ({
@@ -49,7 +49,7 @@ test.describe('Books page', () => {
     await page.reload();
 
     await expect(page).toHaveURL(/books/i);
-    await booksPage.expectBooksPageVisible();
+    await expect(booksPage.booksTitle).toContainText('Books');
   });
 
   test.skip(
@@ -75,15 +75,15 @@ test.describe('Books page', () => {
     );
 
     await registerPage.continueAfterRegistration();
-    await header.expectLoggedInUser(user.email);
+    await expect(header.accountLink).toHaveText(user.email);
 
     // Open Books
     await homePage.goto();
     await booksPage.clickBooksButton();
 
     // Verify the Books page and Fiction category
-    await booksPage.expectBooksPageVisible();
-    await booksPage.expectFictionVisible();
+    await expect(booksPage.booksTitle).toContainText('Books');
+    await expect(booksPage.fictionLink).toBeVisible();
 
     // Verify the second product and capture its name
     await expect(booksPage.productItemByIndex(2)).toBeVisible();
@@ -95,8 +95,8 @@ test.describe('Books page', () => {
     await booksPage.addProductToWishlistByIndex(2);
 
     await header.openWishlist();
-    await wishlistPage.expectLoaded();
-    await wishlistPage.expectProductInWishlist(productName);
+    await expect(wishlistPage.pageTitle).toHaveText('Wishlist');
+    await expect(wishlistPage.productInWishlist(productName)).toBeVisible();
   });
 
 });
