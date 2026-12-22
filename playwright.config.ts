@@ -1,5 +1,17 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, type ReporterDescription } from '@playwright/test';
 import { environment } from '@utils/env';
+
+const reporters: ReporterDescription[] = [
+  ['list'] as const,
+  ['html', { outputFolder: 'playwright-report', open: 'never' }] as const,
+  ['junit', { outputFile: 'test-results/results.xml' }] as const,
+];
+
+if (environment.enableMonocart) {
+  reporters.push(
+    ['monocart-reporter', { name: 'Automation Report', outputFile: 'monocart-report/index.html' }] as const,
+  );
+}
 
 export default defineConfig({
   testDir: './tests',
@@ -11,15 +23,10 @@ export default defineConfig({
   expect: {
     timeout: 10_000,
   },
-  reporter: [
-    ['list'],
-    ['html', { outputFolder: 'playwright-report', open: 'never' }],
-    ['junit', { outputFile: 'test-results/results.xml' }],
-    ['monocart-reporter', { name: 'Automation Report', outputFile: 'monocart-report/index.html' }],
-  ],
+  reporter: reporters,
   use: {
     baseURL: environment.baseUrl,
-    trace: 'retain-on-failure',
+    trace: environment.isCi ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     actionTimeout: 15_000,
@@ -31,21 +38,21 @@ export default defineConfig({
   projects: [
     {
       name: 'api',
-      testMatch: /tests\\api\\.*\.spec\.ts/,
+      testMatch: /tests\/api\/.*\.spec\.ts/,
     },
     {
       name: 'chromium',
-      testIgnore: /tests\\api\\.*\.spec\.ts/,
+      testIgnore: /tests\/api\/.*\.spec\.ts/,
       use: { browserName: 'chromium' },
     },
     {
       name: 'firefox',
-      testIgnore: /tests\\api\\.*\.spec\.ts/,
+      testIgnore: /tests\/api\/.*\.spec\.ts/,
       use: { browserName: 'firefox' },
     },
     {
       name: 'webkit',
-      testIgnore: /tests\\api\\.*\.spec\.ts/,
+      testIgnore: /tests\/api\/.*\.spec\.ts/,
       use: { browserName: 'webkit' },
     },
   ],

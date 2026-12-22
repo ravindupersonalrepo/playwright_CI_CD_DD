@@ -38,7 +38,8 @@ pipeline {
       }
       steps {
         dir(env.PROJECT_DIR) {
-          bat 'npm install'
+          bat 'npm ci'
+          bat 'npm run typecheck'
           bat 'npx playwright install chromium'
         }
       }

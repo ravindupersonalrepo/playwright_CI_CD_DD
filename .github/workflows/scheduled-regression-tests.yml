@@ -6,6 +6,13 @@ on:
     - cron: '0 16 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-regression
+  cancel-in-progress: false
+
 jobs:
   scheduled-regression-tests:
     runs-on: ubuntu-latest
@@ -22,7 +29,10 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Type-check project
+        run: npm run typecheck
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium

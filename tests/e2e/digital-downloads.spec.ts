@@ -39,7 +39,11 @@ test.describe('Digital downloads cart journey', () => {
     expect(productName).not.toBe('');
 
     // Add the product to the cart
-    await digitalDownloadsPage.addProductToCartByIndex(1);
+    await digitalDownloadsPage.addProductToCart(productName);
+    await expect(digitalDownloadsPage.notificationBar).toContainText(
+      'The product has been added to your shopping cart',
+    );
+    await expect(header.cartQuantityLabel).toContainText('(1)');
 
     // Open the cart and verify the product
     await header.openCart();

@@ -7,6 +7,10 @@ on:
     types:
       - closed
 
+concurrency:
+  group: cleanup-code-review-${{ github.event.pull_request.base.ref || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   cleanup-tags:
     if: ${{ github.event.pull_request.merged == true }}

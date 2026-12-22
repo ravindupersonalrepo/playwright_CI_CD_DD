@@ -7,7 +7,12 @@ const parseBoolean = (value: string | undefined, fallback = false): boolean => {
     return fallback;
   }
 
-  return value.trim().toLowerCase() === 'true';
+  const normalized = value.trim().toLowerCase();
+
+  if (['true', '1', 'yes'].includes(normalized)) return true;
+  if (['false', '0', 'no'].includes(normalized)) return false;
+
+  return fallback;
 };
 
 const normalizeBaseUrl = (value: string | undefined): string => {
@@ -22,4 +27,5 @@ export const environment = {
   isCi: parseBoolean(process.env.CI),
   ignoreHttpsErrors: parseBoolean(process.env.IGNORE_HTTPS_ERRORS),
   runMutatingTests: parseBoolean(process.env.RUN_MUTATING_TESTS),
+  enableMonocart: parseBoolean(process.env.ENABLE_MONOCART_REPORT),
 } as const;

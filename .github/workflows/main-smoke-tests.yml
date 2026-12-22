@@ -10,6 +10,13 @@ on:
       - reopened
       - ready_for_review
 
+permissions:
+  contents: read
+
+concurrency:
+  group: main-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   main-smoke-tests:
     if: ${{ !github.event.pull_request.draft }}
@@ -25,7 +32,10 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Type-check project
+        run: npm run typecheck
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
